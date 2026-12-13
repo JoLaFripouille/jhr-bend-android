@@ -1,0 +1,29 @@
+.bp-project {
+  color-scheme:dark; width:min(94vw,480px); max-height:93vh;
+  padding:15px; background:#102331; border:1px solid #33526a;
+  overscroll-behavior:contain;
+}
+.bp-project .bp-row {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bp-project .bp-row span {overflow-wrap:anywhere;min-width:0}
+.bp-project h3,.bp-project button {margin:0}
+.bp-project button {width:auto;text-align:center;min-height:44px}
+.bp-project form,.bp-project label {display:grid;min-width:0;gap:5px}
+.bp-project form {gap:10px}
+.bp-project label,.bp-project small {font-size:12px;color:#b9d1df}
+.bp-project select,.bp-project input {
+  width:100%; min-width:0; min-height:44px; padding:7px 10px;
+  font-size:16px; border-radius:9px; border:1px solid #37546b;
+  background:#0b1822; color:#e7f2fa;
+}
+.bp-project select {margin:12px 0;color:#91efdf}
+.bp-project input:focus {background:white;color:#101d28;outline:2px solid #79daca}
+.bp-project .bp-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bp-project .bp-list:empty,.bp-project .bp-error:empty {display:none}
+.bp-project .bp-list {background:#162e40;border-radius:10px;padding:0 10px}
+.bp-project summary {cursor:pointer;padding:14px 0;color:#91efdf}
+.bp-project details .bp-row {border-top:1px solid #33526a;padding:6px 0}
+.bp-project .bp-error {color:#ffbf91}
+.bp-project .bp-actions {display:grid;gap:7px;text-align:center}
+.bp-project.bp-confirm {width:min(88vw,370px)}
+.bp-project.bp-confirm p {margin:0 0 16px;line-height:1.45;overflow-wrap:anywhere}
+.bp-project.bp-confirm button {flex:1}

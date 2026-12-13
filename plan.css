@@ -1,0 +1,18 @@
+#plan{position:fixed;inset:0;display:flex;flex-direction:column;z-index:8;background:#10212f}
+#plan header{justify-content:space-between}
+#plan header strong{font-size:16px}
+#plan [hidden]{display:none!important}
+#plan .settings{display:flex;align-items:center;gap:6px;padding:5px 8px;overflow:auto;scrollbar-width:none}
+#plan button,#plan select{font-size:13px;padding:0 10px;min-height:40px}
+#plan select{min-width:0;flex:1}
+#plan .board{flex:1;min-height:0;position:relative;touch-action:none;overflow:hidden;background:#07131c}
+#plan .paper{position:absolute;background:white;transform-origin:0 0;box-shadow:0 1px 14px #0006;pointer-events:none}
+#plan .paper svg{display:block;width:100%;height:100%}
+#plan .box{position:absolute;border:1px dashed #0086aa65}
+#plan .box.focus{border:1.5px solid #0094ad}
+#plan .box.caption{border:1px solid #de3581}
+#plan .guide{position:absolute;background:#ed439a}
+#plan .hint{font-size:12px;color:#c2d5e0;text-align:center;padding:5px 6px}
+#plan .hint.warn{color:#ffbd80}
+#plan .pager{display:flex;align-items:center;gap:5px}
+@media(orientation:landscape){#plan .hint:not(.warn){display:none}#plan footer{display:flex;justify-content:space-between}#plan .settings{flex:1}#plan button,#plan select{min-height:34px}}

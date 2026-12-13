@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "JHR Bend",
+    "slug": "jhr-bend-android",
+    "version": "0.2.29",
+    "scheme": "jhrbend",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "fr.jhr.bend",
+      "versionCode": 31,
+      "allowBackup": false,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-dev-client"
+    ],
+    "updates": {
+      "enabled": false
+    }
+  }
+}

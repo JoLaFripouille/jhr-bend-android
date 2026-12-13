@@ -1,0 +1,77 @@
+{
+  "base": [
+    400,
+    200
+  ],
+  "edges": [
+    [
+      [
+        42,
+        90
+      ]
+    ],
+    [
+      [
+        42,
+        90
+      ]
+    ],
+    [
+      [
+        42,
+        90
+      ]
+    ],
+    [
+      [
+        42,
+        90
+      ]
+    ]
+  ],
+  "t": 2,
+  "v": 16,
+  "rep": "EX-01",
+  "material": "Acier S235JRG2",
+  "cuts": [
+    [
+      "circle",
+      -150,
+      -60,
+      9
+    ],
+    [
+      "circle",
+      -150,
+      60,
+      9
+    ],
+    [
+      "circle",
+      150,
+      -60,
+      9
+    ],
+    [
+      "circle",
+      150,
+      60,
+      9
+    ]
+  ],
+  "corners": {
+    "gap": 1,
+    "relief": "round",
+    "size": 3,
+    "depth": 5
+  },
+  "machine": "LVD Easy-Form 110/30",
+  "tangent": true,
+  "trims": {},
+  "sections": [
+    0,
+    0
+  ],
+  "projections": [],
+  "print_layout": {}
+}

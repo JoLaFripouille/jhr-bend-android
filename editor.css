@@ -1,0 +1,60 @@
+.editor, .editor * { box-sizing:border-box; }
+.editor {
+  min-width:0; color:#e7f2fa; font:14px/1.35 system-ui,sans-serif;
+  background:#101d28; padding:10px 12px 18px; text-align:left;
+  display:flex; flex-direction:column; gap:10px;
+  touch-action:pan-y; color-scheme:dark;
+}
+.editor .be-row,.editor .be-strip { display:flex; align-items:stretch; gap:6px; }
+.editor .be-row > * { flex:1 1 0; min-width:0; }
+.editor .be-strip {
+  overflow-x:auto; touch-action:pan-x pan-y; scrollbar-width:thin;
+  padding:0 0 2px; margin-right:-12px;
+}
+.editor .be-strip button { flex:none; padding:8px 13px; white-space:nowrap; }
+.editor form { display:flex; flex-direction:column; gap:10px; margin:0; }
+.editor label { display:block; min-width:0; color:#bcd3de; font-size:12px; }
+.editor label[hidden] { display:none; }
+.editor button,.editor input,.editor select {
+  font:inherit; color:inherit; border:1px solid #33526a; background:#213d50;
+  padding:8px 5px; min-height:44px; margin:0; border-radius:9px;
+  touch-action:manipulation;
+}
+.editor button { cursor:pointer; font-weight:600; font-size:13px; }
+.editor button.on { color:#91efdf; border-color:#79daca; background:#153944; }
+.editor button.primary { color:#102533; background:#79daca; border-color:#79daca; font-size:15px; }
+.editor button.danger { color:#ffb5a5; }
+.editor button:active { background:#416482; color:white; }
+.editor input,.editor select {
+  width:100%; min-width:0; color:#f1f8ff; background:#0b1822;
+  padding:7px; font-size:16px; margin-top:4px; display:block;
+}
+.editor input:focus,.editor select:focus { background:white; color:#101d28; outline:2px solid #79daca; }
+.editor input[aria-invalid=true] { outline:2px solid #ffaf80; }
+.editor .be-error { color:#ffc994; }
+.editor .be-error:empty { display:none; }
+.editor .be-drawing {
+  display:block; width:100%; min-height:114px; height:min(42vw,220px);
+  background:#0c1822; border-radius:10px; touch-action:manipulation;
+}
+.editor small { color:#adc7d6; font-size:12px; }
+@media (max-width:355px) {
+  .editor { padding:8px; }
+  .editor .be-row { gap:3px; }
+  .editor button { font-size:12px; padding:5px 2px; }
+}
+
+.editor svg.be-drawing {touch-action:none;}
+.editor .section {height:min(64vw,300px);}
+body.big2d #stage {display:none;}
+body.big2d .editor .be-drawing {height:43vh;}
+
+.editor dialog.be-dimension {width:min(252px,94vw);margin:0;padding:12px;border:1px solid #79daca;}
+.editor dialog.be-dimension button {margin:0;text-align:center;}
+.editor dialog.be-dimension input {font-size:20px;}
+body.big2d:has(.folds) #actions {display:none;}
+body.big2d .folds svg.section {height:max(200px,calc(100vh - 430px));}
+
+.section line,.section circle {vector-effect:non-scaling-stroke;}
+
+.editor .fold-actions {min-height:44px;align-items:center;}

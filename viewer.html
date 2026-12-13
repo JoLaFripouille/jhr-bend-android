@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'wasm-unsafe-eval'; style-src 'self' file: 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:">
+<link rel="stylesheet" href="editor.css"><link rel="stylesheet" href="plan.css"><link rel="stylesheet" href="projet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf5fc;background:#0b141d;font:14px system-ui;display:flex;flex-direction:column;height:100vh;overflow:hidden}header,nav,.bar{display:flex;align-items:center;gap:6px;padding:6px 10px}header strong{font-size:20px;letter-spacing:-.7px;margin-right:auto}b,em{color:#79daca;font-style:normal}button,select{font:600 14px system-ui;border:none;border-radius:9px;color:inherit;background:#213d50;padding:0 12px;min-height:42px;white-space:nowrap}button:disabled{opacity:.42}.accent,button.on{color:#0a2730;background:#79daca}nav{overflow:auto;background:#132635;scrollbar-width:none}nav button{flex:1;background:transparent}main{flex:1;min-height:0;display:flex;flex-direction:column}#stage{position:relative;min-height:0;flex:1;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#243846,#0d1822 90%)}canvas{display:block;touch-action:none}#tools{position:absolute;z-index:2;right:9px;top:8px;display:flex;gap:5px}#tools button{background:#102433cf;color:#d4e5ef}#size{position:absolute;bottom:8px;left:12px;right:12px;color:#99cfdb;pointer-events:none;overflow-wrap:anywhere}#edit,#time{overflow:auto;background:#101d28;min-height:0}#edit{flex:1.55}#time{padding:8px 10px;max-height:44%}.bar{overflow:auto;padding:3px 0}.bar input{flex:1;min-width:60px;accent-color:#79daca}#alert{color:#ffc58c;padding:5px 12px;font-size:12px;max-height:14vh;overflow:auto}#alert:empty{display:none}#toast{position:fixed;bottom:12px;left:8px;right:8px;background:#ffe4b9;color:#262215;padding:14px;border-radius:10px;z-index:10;overflow-wrap:anywhere}dialog{border:none;background:#142b3a;color:white;border-radius:18px;width:min(92vw,420px);max-height:85vh;padding:18px}dialog::backdrop{background:#0009}dialog button{display:block;width:100%;margin:7px 0;text-align:left}dialog h3{margin:2px 0 15px}dialog small{color:#b0d1db}#actions{overflow:auto;border-top:1px solid #244150}#actions button{flex:1}#actions button:first-child{color:#99e8d9}[hidden]{display:none!important}
+@media(orientation:landscape){main{flex-direction:row}#edit,#time{flex:1;max-height:none}header,nav{padding:3px 8px}header strong{font-size:18px}#actions{padding:3px 8px}button{min-height:37px}}
+#tools button.on{background:#79daca;color:#0a2730}#tools button{padding:0 9px}#machine{color:#93e6da;background:none;padding:0;min-height:32px;font-size:13px;width:100%;text-align:left}#track{position:relative;flex:1;min-width:60px}#pos{width:100%;margin:0;display:block;height:36px}#ticks{position:absolute;inset:auto 8px 2px;pointer-events:none}#ticks i{position:absolute;bottom:0;background:#cbe1ed;height:4px;width:4px;border-radius:50%;transform:translateX(-50%)}#ticks i.on{background:#ffbf6a;width:6px;height:6px}#reversePunch{font-size:21px;padding:0;width:40px;min-height:38px}#reversePunch[aria-pressed=true]{background:#79daca;color:#0a2730}#toolChoice select{font-size:12px;min-width:0;flex:1;padding:3px;min-height:36px}#toolChoice #punch{flex:1.55}#steps button.collision{background:#692c33;color:white;border:1px solid #ff8b82}
+#steps button.collision.on{border:2px solid white}
+#tools{max-width:96%;flex-wrap:wrap;justify-content:flex-end}
+#tools button{padding:0 6px;font-size:12px}
+#calcul:not([hidden]){display:flex;align-items:center;gap:12px;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:#0b1c29f5;border:1px solid #47717e;box-shadow:0 6px 24px #0005;border-radius:16px;padding:12px 18px;white-space:nowrap;font-size:15px;font-weight:600}
+#calcul small{display:block;color:#a6cedb;font-size:12px;font-weight:400;margin-top:3px}
+#calcul:not([hidden]){pointer-events:auto;gap:8px;padding:10px;max-width:98%;font-size:14px}
+#calcul .nose{animation:strokePress 2.1s ease-in-out infinite}
+#calcul .sheet{animation:foldSheet 2.1s ease-in-out infinite}
+#calculDetail{font-size:11px}
+#cancelCalc{padding:0 9px;min-height:40px;font-size:12px}
+#calcPercent{color:#79daca;font-variant-numeric:tabular-nums}
+/* The quadratic midpoint stays 5 units below the tip during contact. */
+@keyframes strokePress{
+  0%,78%,100%{transform:translateY(-13px)}
+  20%{transform:translateY(-2px)}
+  37%{transform:translateY(12px)}
+  54%,61%{transform:translateY(25px)}
+}
+@keyframes foldSheet{
+  0%,20%,89%,100%{d:path("M10 60L58 60Q64 60 70 60L118 60")}
+  37%{d:path("M15 51L58 72.5Q64 75.5 70 72.5L113 51")}
+  54%,83%{d:path("M26 52L58 84Q64 90 70 84L102 52")}
+  0%,76%,97%,100%{opacity:1}
+  83%,89%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){#calcul .sheet,#calcul .nose{animation:none}}
+</style></head>
+<body><header><strong>JHR <b>Bend</b></strong><button id="open">Ouvrir</button><button id="new" class="accent">Créer tôle</button></header>
+<nav id="tabs"><button id="model">Modéliser</button><button id="view">Vue 3D</button><button id="playback">Simuler</button></nav>
+<main><div id="stage"><div id="calcul" role="status" hidden>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" aria-hidden="true" viewBox="0 0 128 128">
+  <title>JHR Bend Simulator</title>
+  <rect x="2" y="2" width="124" height="124" rx="27" fill="#122535"/>
+  <path class="nose" d="M47 19H81V35L64 57 47 35Z" fill="#ffb448"/>
+  <path class="sheet" d="M10 60L58 60Q64 60 70 60L118 60" fill="none" stroke="#edfaff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M23 65H32L58 91Q64 97 70 91L96 65H105V100Q105 109 96 109H32Q23 109 23 100Z" fill="#38c9bc"/>
+</svg><div>Calcul en cours <b id="calcPercent"></b><small id="calculDetail"></small></div><button id="cancelCalc">Annuler</button></div><div id="tools"><button id="top">Dessus</button><button id="front">Face</button><button id="leftView" hidden>Gauche</button><button id="rightView" hidden>Droite</button><button id="follow" class="on" hidden>Suivi</button><button id="reset" aria-label="Vue initiale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9"/></svg></button></div><div id="size"></div></div>
+<div id="edit" hidden></div><div id="time" hidden><button id="machine"></button><div class="bar" id="toolChoice"><select id="punch" aria-label="Poinçon"></select><button id="reversePunch" aria-label="Inverser le poinçon" aria-pressed="false">⇄</button><select id="die" aria-label="Matrice"></select></div><select id="passMode" aria-label="Séquence de plis" hidden><option value="auto">Séquence de plis · Auto</option><option value="straight">Séquence de plis · En continu</option><option value="split">Séquence de plis · Finir au milieu</option></select><div id="phase"></div><div class="bar"><button id="play">Lecture</button><div id="track"><input id="pos" type="range" min="0" max="1000" value="0"><div id="ticks"></div></div><select id="rate"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option><option value="1.5">×1,5</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="5">×5</option><option value="7">×7</option><option value="10">×10</option></select></div><div id="steps" class="bar"></div><button id="endSearch" hidden>Garder le meilleur ordre trouvé</button><small id="check"></small></div></main>
+<div id="summary" style="padding:4px 10px;color:#99cfdb;font-size:12px"></div><div id="alert"></div><nav id="actions"><button id="flat">Déplier</button><button id="undo">Annuler</button><button id="redo">Rétablir</button><button id="save">Export</button></nav>
+<dialog id="menu"></dialog><div id="toast" hidden></div>
+<script src="three.min.js"></script><script src="polygon.js"></script><script src="pdf.js"></script><script src="engine.js"></script><script src="geometry.js"></script><script src="touch2d.js"></script><script src="tools.js"></script><script src="press.js"></script><script src="editor.js"></script><script src="exports.js"></script><script src="viewer.js"></script><script src="projet.js"></script><script src="plan.js"></script><script src="studio.js"></script>
+</body></html>

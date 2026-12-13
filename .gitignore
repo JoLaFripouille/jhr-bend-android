@@ -1,0 +1,13 @@
+*.apk
+*.aab
+*.jks
+*.keystore
+.env*
+*.pem
+node_modules/
+android/
+ios/
+.expo/
+exemples/
+*.log
+local.properties
