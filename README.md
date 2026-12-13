@@ -13,6 +13,14 @@ Version d’essai signée avec une clé de développement. Android 7 ou plus ré
 | [![Éditeur tactile](media/modelisation.png)](media/modelisation.png) | [![Bac percé en 3D](media/bac.png)](media/bac.png) | [![Bac en cours de pliage](media/presse.png)](media/presse.png) |
 | Tracez les plis en coupe. Touchez deux fois une cote pour la modifier. | Contrôlez les retours, les perçages et les découpes. | Suivez la pièce, changez de côté et consultez les contacts détectés. |
 
+## Démonstrations sur téléphone
+
+Suivez la même pièce de 95 plis, du croquage à la mise en page. Chaque vignette ouvre une vidéo MP4 sans son.
+
+| [Croquage de profil](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/croquage-profil.mp4) | [Simulation en 3D](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/presse-3d.mp4) | [Mise en plan A3](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/plan-mobile.mp4) |
+|:---:|:---:|:---:|
+| [![Croquage de profil](media/croquage-profil.jpg)](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/croquage-profil.mp4)<br>▶ 2 min 08 | [![Simulation en 3D](media/presse-3d.jpg)](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/presse-3d.mp4)<br>▶ 59 s | [![Mise en plan A3](media/plan-mobile.jpg)](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/plan-mobile.mp4)<br>▶ 2 min 11 |
+
 ## Croquage en U
 
 Dans **Modéliser → Plis → Ajouter un croquage**, choisissez le rayon, l’angle et le sens. L’éditeur répartit les passes et permet de modifier l’arc entier. Le plan donne le pas et l’angle de chaque passe.
@@ -30,7 +38,7 @@ Dans **Export → PDF**, déplacez les vues et le tableau, réglez les échelles
 | **Bac percé**<br>[Ouvrir le JSON](examples/EX-01.json) | [![Plan du bac](media/EX-01.png)](examples/EX-01.pdf) | [![Découpe et quatre lignes de pli](media/EX-01-dxf.png)](examples/EX-01.dxf) |
 | **U croqué**<br>[Ouvrir le JSON](examples/EX-02.json) | [![Plan du U](media/EX-02.png)](examples/EX-02.pdf) | [![Répartition des passes](media/EX-02-dxf.png)](examples/EX-02.dxf) |
 
-Cliquez sur une image du tableau pour accéder au PDF ou au DXF. Les captures et la vidéo accélérée proviennent de l’interface mobile en environnement de test.
+Cliquez sur une image du tableau pour accéder au PDF ou au DXF. La démo accélérée en tête de page utilise l’environnement de test. Les trois vidéos sur téléphone ont été enregistrées sur Xiaomi avant la dernière mise à jour des cotations.
 
 **Limites de la simulation.** Les contrôles portent sur des positions échantillonnées. Le développé utilise un facteur K de 0,44 et des rayons estimés. La pression, le retour élastique et le bombage restent à valider en atelier. Les STEP sont consultables en 3D. Pour modifier une pièce, ouvrez son JSON JHR Bend.
 
