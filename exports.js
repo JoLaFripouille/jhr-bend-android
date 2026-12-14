@@ -298,7 +298,7 @@
         titles[group]=[X-half-1,Y-3,2*half+2,6];
         emit('</g>');
       },
-      setFont(font,bold){weight=bold;pdf.setFont(font,bold);return this},
+      setFont(font,bold){if(root.planFont){weight='italic';pdf.setFont('JHRPlan','italic')}else{weight=bold;pdf.setFont(font,bold)}return this},
       setFontSize(pt){size=pt*25.4/72;pdf.setFontSize(pt);return this},
       getTextWidth(s){return pdf.getTextWidth(s)},
       setLineWidth(w){lineWidth=w;if(!preview)pdf.setLineWidth(w);return this},
@@ -358,7 +358,7 @@
       },
       result(){
         for(const [k,[x,y,r,b]] of Object.entries(boxes))boxes[k]=[x-1,y-1,r-x+2,b-y+2];
-        const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" font-family="Helvetica,Arial,sans-serif">'+fragments.join('')+'</svg>';
+        const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" font-family="'+(root.planFont?'JHRPlan':'Helvetica,Arial,sans-serif')+'" >'+fragments.join('')+'</svg>';
         return {svg,boxes,titles};
       }
     };
@@ -367,6 +367,11 @@
   function render(d,g,layout=readLayout(d.print_layout),preview=false,index=0) {
     valid(g);
     const file=new root.jspdf.jsPDF({unit:'mm',format:'a3',orientation:'landscape',compress:true,precision:4});
+    if(root.planFont){
+      file.addFileToVFS('ISOCPEURItalic.ttf',root.planFont);
+      file.addFont('ISOCPEURItalic.ttf','JHRPlan','italic');
+      file.setFont('JHRPlan','italic');
+    }
     const doc=drawing(file,layout,preview),scales={},breaks={};
     const rep=d.rep||'Tôle';
     const ink=[0,0,0],blue=[5,79,201],red=[201,19,23];
@@ -668,7 +673,7 @@
       }
       // Croquage : une demi-inclinaison à chaque extrémité et un pas
       // angulaire constant. Le tableau conserve chaque cote et chaque angle.
-      const grouped=new Set(),short=new Set(),groups=[],reach=new Map();
+      const grouped=new Set(),short=new Set(),groups=[],reach=new Map(),uWidths=[];
       for(const {start,end} of root.BendGeo.passGroups(g)){
         const {side,index:from,turn}=g.lines[end],to=g.lines[start].index;
         if((side>>1)!==k)continue;
@@ -676,6 +681,10 @@
         const [p,q]=panels[wing][from].segment;
         const outer=g.radius+d.t+Math.hypot(q[0]-p[0],q[1]-p[1])/(2*Math.sin(Math.abs(turn)*rad));
         const sweep=Math.abs(turn)*2*(to-from);
+        if(Math.abs(sweep-180)<1e-5){
+          const a=panels[wing][from].bend[0],b=panels[wing][to].segment[0];
+          if(Math.abs(a[0]-b[0])<.001)uWidths.push({x:a[0],low:Math.min(a[1],b[1]),high:Math.max(a[1],b[1]),dir:wing?1:-1});
+        }
         const span=outer*Math.sin(Math.min(90,sweep)*rad);
         for(let i=from;i<=to;i++){
           grouped.add(idx(i));
@@ -788,6 +797,27 @@
           }
           lettering(...pos,fmt(180-Math.abs(turn))+'°',3.1);
         });
+      }
+      // Faces parallèles du U, puis encombrement réel des retours inclus.
+      if(uWidths.length===1&&!gap){
+        const {x,low,high,dir}=uWidths[0],side=dir>0?right:left;
+        function widthDim(a,b,at,outer){
+          const y=project([x,a])[1],z=project([x,b])[1];
+          if(b-a<.001)return;
+          if(outer)for(const h of [a,b]){
+            const start=project([h===min||h===max?points.find(p=>p[1]===h)[0]:x,h]);
+            line(add(start,[dir,0],.6),[at+dir*1.3,start[1]]);
+          }
+          line([at,y],[at,z]);
+          for(const [h,s] of [[y,1],[z,-1]])for(const t of [-1,1])
+            line([at,h],[at+t*.4,h+s*1.6]);
+          const text=fmt(b-a);
+          doc.setFont('helvetica','normal').setFontSize(3.1*72/25.4);
+          doc.text(text,at+dir*2.35+1.05,297-(y+z)/2+doc.getTextWidth(text)/2,{angle:90});
+        }
+        widthDim(low+d.t/2,high-d.t/2,project([x,0])[0],false);
+        widthDim(low-d.t/2,high+d.t/2,side+dir*7,true);
+        if(max-min>high-low+d.t+.01)widthDim(min,max,side+dir*15,true);
       }
       function horizontal(x,x2,y,value){
         line([x,y-8],[x2,y-8]);

@@ -129,6 +129,8 @@ function checkSetup(){
     }
     if(review.events.length)$('check').textContent+=' · Collision';
     for(const [i,b] of [...$('steps').children].entries()){
+      if(!i)delete $('steps').dataset.limit;
+      b.dataset.source=review.setup?.order?.[i]??i;
       b.textContent='Pli '+((review.setup?.order?.[i]??i)+1);
       const events=review.events.filter(e=>e.index===i);
       b.disabled=!!review.setup.error;
@@ -159,6 +161,7 @@ function at(value,fit=false){
     $('machine').disabled=!!press.error;
     if($('machine').classList.contains('wide'))press.target={center:[0,0,50],dims:[3050,200,400]};
   }else $('machine').textContent='';
+  PressCut.show(press,g,source,hits);
   BendView.show(press||BendGeo.mesh(d,progress),fit,focus,hits);
   $('phase').textContent=press?(review.setup.order?'Étape '+(idx+1)+'/'+n+' · Pli '+(source+1):'Pli '+(idx+1)+' / '+n)+(press.station?.x&&review.setup.atEnds?(press.station.x<0?' · Gauche':' · Droite'):'')+' · '+(press.manual?'Manuel · ':'')+press.phase+' · '+fmt(press.angle)+'°':!progress?'À plat':line?'Pli '+(idx+1)+' / '+n+' · '+fmt(180-Math.abs(line.turn))+'° · '+(line.turn>0?'haut':'bas'):'Sans pli';
   $('pos').value=progress*1000;
@@ -233,13 +236,14 @@ function display(next,fit=false){
   $('edit').hidden=next!=='model';$('time').hidden=next!=='playback';
   $('summary').hidden=$('tabs').hidden=$('actions').hidden=step;
   for(const id of ['model','view','playback'])$(id).classList.toggle('on',id===mode);
-  if(step)return;
+  if(step){PressCut.hide();return}
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
   if(mode==='playback'){syncTools();$('passMode').hidden=!BendPress.splitCroquage(g)}
   if(mode==='model')BendEditor.render($('edit'),copy(d),g,commit);
+  delete $('steps').dataset.limit;
   $('steps').replaceChildren();$('ticks').replaceChildren();$('machine').classList.remove('wide');
   g.lines.forEach((l,i)=>{const tick=document.createElement('i');tick.style.left=(100*(i+1)/g.lines.length)+'%';$('ticks').append(tick);});
-  g.lines.forEach((l,i)=>{const b=document.createElement('button');b.textContent='Pli '+(i+1);b.onclick=()=>{stop();at((i+1)/g.lines.length)};$('steps').append(b)});
+  g.lines.forEach((l,i)=>{const b=document.createElement('button');b.dataset.source=i;b.textContent='Pli '+(i+1);b.onclick=()=>{stop();at((i+1)/g.lines.length)};$('steps').append(b)});
   at(mode==='playback'?0:1,fit);
 }
 function load(data,fresh=false,keepForm=false){
@@ -277,9 +281,10 @@ function animate(target){
     const i=Math.floor((ms-4350)/7350)+1,t=(ms-4350)%7350;
     return (i+(t<3000 ? .31*t/3000:.31+.69*(t-3000)/4350))/n;
   }
-  let elapsed=playbackTime(progress);
+  let elapsed=playbackTime(progress),deadline=prev;
   function tick(now){
-    if(now-prev>=33){
+    if(now>=deadline-.5&&now>prev){
+      deadline=Math.max(deadline+1000/60,now+8);
       const dt=now-prev;prev=now;
       if(mode==='playback'){
         elapsed+=dt*Number($('rate').value);
@@ -353,6 +358,7 @@ for(const id of ['model','view','playback'])$(id).onclick=()=>display(id);
 $('leftView').onclick=()=>BendView.side(-1);
 $('rightView').onclick=()=>BendView.side(1);
 $('machine').onclick=()=>{
+  if(PressCut.main()){PressCut.swap();}
   const wide=$('machine').classList.toggle('wide');
   $('follow').classList.toggle('on',!wide);at(progress,true);
 };
@@ -361,6 +367,7 @@ $('follow').onclick=()=>{
   if($('follow').classList.toggle('on')){BendView.center();at(progress);}
 };
 $('reset').onclick=()=>{
+  if(PressCut.main()){Touch2D.reset('press');return}
   if(mode==='playback'){$('machine').classList.remove('wide');$('follow').classList.add('on');at(progress,true);}
   else BendView.iso();
 };$('top').onclick=()=>BendView.top();$('front').onclick=()=>BendView.front();

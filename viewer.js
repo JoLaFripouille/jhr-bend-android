@@ -1,7 +1,7 @@
 (() => {
   const post=data=>window.ReactNativeWebView?.postMessage(JSON.stringify(data));
   const host=document.getElementById?.('stage')||document.body;
-  const size=()=>[host.clientWidth||innerWidth||1,host.clientHeight||innerHeight||1];
+  const size=()=>host.classList?.contains('cutMain')?[renderer.domElement.clientWidth,renderer.domElement.clientHeight]:[host.clientWidth||innerWidth||1,host.clientHeight||innerHeight||1];
   let renderer;
   try {
     renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -35,42 +35,81 @@
   function reset(){
     group.rotation.set(.36,-.44,0,'XYZ');zoom=1;panX=panY=0;draw();
   }
+  // Un emplacement par maillage visible, libéré au changement de topologie.
+  const slots=[];
+  function translated(a,b){
+    if(a.length!==b.length)return false;
+    for(let i=3;i<a.length;i++){
+      const k=i%3;
+      if(Math.abs(a[i]-b[i]-a[k]+b[k])>.0003)return false;
+    }
+    return true;
+  }
+  // Les bandes du rayon partagent leurs sommets avec les arêtes pendant le pliage.
+  function sheetEdges(g){
+    const edges=new THREE.EdgesGeometry(g,22),v=g.attributes.position;
+    const ids=new Map(),index=[];
+    const key=(a,i)=>a.getX(i)+','+a.getY(i)+','+a.getZ(i);
+    for(let i=0;i<v.count;i++)ids.set(key(v,i),i);
+    const points=edges.attributes.position;
+    for(let i=0;i<points.count;i++)index.push(ids.get(key(points,i)));
+    edges.setAttribute('position',v);edges.setIndex(index);
+    return edges;
+  }
   function display({meshes,dims,center,triangles,target},sheet=false,fit=true,focus=null,hits=[]) {
     if(target){
       if(fit||!fixed||document.getElementById('follow').classList.contains('on'))fixed=target;
       ({center,dims}=fixed);
     }else fixed=null;
-    const parts=[];
-    for (const m of meshes) {
-      const g=new THREE.BufferGeometry();
-      g.setAttribute('position',new THREE.BufferAttribute(m.xyz,3));
-      g.setIndex(new THREE.BufferAttribute(m.indices,1));
-      g.computeVertexNormals();
-      g.translate(...center.map(n=>-n));
-      const body=new THREE.Mesh(g,steel);
-      body.userData={side:m.side,index:m.index};
-      if(m.contact)body.material=tools.contact;
-      else if(m.tool)body.material=tools[m.tool]||steel;
-      else if(hits.some(h=>[h.a,h.b].some(([side,index])=>side===m.side&&index===m.index)))body.material=tools.contact;
-      else if(focus && m.side===focus.side && m.index===focus.index)body.material=highlight;
-      parts.push(body);
-      if(triangles<80000) parts.push(new THREE.LineSegments(new THREE.EdgesGeometry(g,22),edge));
+    const lines=triangles<80000;
+    for(let i=0;i<Math.max(meshes.length,slots.length);i++){
+      const m=meshes[i];
+      let slot=slots[i];
+      if(slot&&(!m||!sheet||slot.lines!==lines||slot.tool!==m.tool||
+          (m.tool?!translated(slot.base,m.xyz):slot.indices!==m.indices))){
+        for(const item of slot.parts){group.remove(item);item.geometry.dispose()}
+        slots[i]=slot=null;
+      }
+      if(!m)continue;
+      if(!slot){
+        const g=new THREE.BufferGeometry();
+        g.setAttribute('position',new THREE.BufferAttribute(m.xyz,3));
+        g.setIndex(new THREE.BufferAttribute(m.indices,1));
+        g.computeVertexNormals();
+        const body=new THREE.Mesh(g,steel);
+        body.userData={side:m.side,index:m.index};
+        const parts=[body];
+        if(lines)parts.push(new THREE.LineSegments(sheet&&!m.tool?sheetEdges(g):new THREE.EdgesGeometry(g,22),edge));
+        const longest=dims.indexOf(Math.max(...dims));
+        for(const part of parts){
+          if(sheet)part.rotation.x=-Math.PI/2;
+          else if(longest===2)part.rotation.y=Math.PI/2;
+          else if(longest===1)part.rotation.z=-Math.PI/2;
+        }
+        group.add(...parts);
+        slots[i]=slot={body,parts,base:m.xyz,indices:m.indices,tool:m.tool,lines};
+      }else if(!m.tool){
+        const g=slot.body.geometry;
+        g.attributes.position.array.set(m.xyz);
+        g.attributes.position.needsUpdate=true;
+        g.computeVertexNormals();
+        for(const part of slot.parts)part.geometry.boundingSphere=null;
+      }
+      const {body,base}=slot;
+      body.material=m.contact?tools.contact:m.tool?tools[m.tool]||steel:
+        hits.some(h=>[h.a,h.b].some(([side,index])=>side===m.side&&index===m.index))?tools.contact:
+        focus&&m.side===focus.side&&m.index===focus.index?highlight:steel;
+      const x=m.xyz[0]-base[0]-center[0],y=m.xyz[1]-base[1]-center[1],z=m.xyz[2]-base[2]-center[2];
+      for(const part of slot.parts)part.position.set(x,y,z).applyQuaternion(part.quaternion);
     }
-    for (const item of group.children) item.geometry.dispose();
-    group.clear(); group.add(...parts);
-    const longest=dims.indexOf(Math.max(...dims));
-    for (const part of parts) {
-      if(sheet)part.rotation.x=-Math.PI/2;
-      else if(longest===2) part.rotation.y=Math.PI/2;
-      else if(longest===1) part.rotation.z=-Math.PI/2;
-    }
+    slots.length=meshes.length;
     group.scale.setScalar(2/Math.hypot(...dims)); frame=1.09;
     if(fit)reset();else draw();
     if(!sheet)post({dims,triangles,meshes:meshes.length});
   }
   const highlight=new THREE.MeshStandardMaterial({color:0xffae51,side:THREE.DoubleSide});
   const tools=Object.fromEntries(Object.entries({die:0x249379,punch:0xcb7738,holder:0xcb7738,gauge:0x9cafbe,frame:0x50687f,contact:0xf33531}).map(([name,color])=>[name,new THREE.MeshStandardMaterial({color,side:THREE.DoubleSide})]));
-  window.BendView={show:(model,fit,focus,hits)=>display(model,true,fit,focus,hits),reset,
+  window.BendView={resize,show:(model,fit,focus,hits)=>display(model,true,fit,focus,hits),reset,
     center(){panX=panY=0;draw();},
     top(){group.rotation.set(Math.PI/2,0,0);panX=panY=0;zoom=1;draw();},
     side(sign){group.rotation.set(0,-sign*Math.PI/2,0);panX=panY=0;draw();},

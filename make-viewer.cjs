@@ -8,10 +8,18 @@ fs.copyFileSync('node_modules/three/LICENSE',path.join(out,'license.three.txt'))
 fs.copyFileSync('node_modules/three/build/three.min.js',path.join(out,'three.min.js'));
 fs.copyFileSync('viewer.js',path.join(out,'viewer.js'));
 fs.copyFileSync('viewer.html',path.join(out,'index.html'));
+// Police de plan facultative, fournie uniquement pour la compilation locale.
+const font=process.env.JHR_PLAN_FONT;
+const face=font?fs.readFileSync(font).toString('base64'):'';
+fs.writeFileSync(path.join(out,'plan-font.js'),face?`
+window.planFont='${face}';
+const planFace=new FontFace('JHRPlan',Uint8Array.from(atob(window.planFont),c=>c.charCodeAt(0)),{style:'italic'});
+document.fonts.add(planFace);
+planFace.load();`:'');
 const src=fs.readFileSync(occt+'occt-import-js.js','utf8')+'\n'+fs.readFileSync('model.js','utf8')+'\n'+fs.readFileSync('worker.js','utf8');
 const wasm=fs.readFileSync(occt+'occt-import-js.wasm').toString('base64');
 fs.writeFileSync(path.join(out,'engine.js'),'window.engineSource='+JSON.stringify(src)+';\nwindow.wasmBase64="'+wasm+'";\n');
-for(const file of ['geometry.js','exports.js','editor.js','editor.css','touch2d.js','tools.js','press.js','studio.js','plan.js','plan.css','projet.js','projet.css'])fs.copyFileSync(file,path.join(out,file));
+for(const file of ['geometry.js','exports.js','editor.js','editor.css','touch2d.js','tools.js','press.js','press-cut.js','studio.js','plan.js','plan.css','projet.js','projet.css'])fs.copyFileSync(file,path.join(out,file));
 for(const [file,target] of [['jspdf/dist/jspdf.umd.min.js','pdf.js'],['jspdf/LICENSE','license.jspdf.txt'],['polygon-clipping/dist/polygon-clipping.umd.min.js','polygon.js'],['polygon-clipping/LICENSE.md','license.polygon.txt']])fs.copyFileSync('node_modules/'+file,path.join(out,target));
 
 const scan=['three.min.js','polygon.js','tools.js','geometry.js','press.js'].map(file=>fs.readFileSync(path.join(out,file),'utf8')).join('\n;\n')+

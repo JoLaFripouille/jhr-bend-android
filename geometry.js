@@ -336,7 +336,7 @@ function croquage(d,side,index,radius,turn,count=passCount(d,radius,turn),straig
   const chord=2*(radius-r)*Math.sin(Math.abs(step)*rad/2);
   if(chord<.001)throw Error('Plis trop rapprochés pour la précision du dessin.');
   // Ne pas allouer une géométrie démesurée à la suite d’une faute de frappe.
-  if(count>128)throw Error('Essai mobile limité à 128 plis par croquage.');
+  if(count>256)throw Error('Essai mobile limité à 256 plis par croquage.');
   const back=a=>(r+d.t)*Math.tan(Math.min(Math.abs(a),90)*rad/2);
   const next=JSON.parse(JSON.stringify(d)),items=next.edges[side];
   const remove=straights?.replace??(selected?1:0);

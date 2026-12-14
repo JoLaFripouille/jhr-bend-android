@@ -2,13 +2,13 @@
   "expo": {
     "name": "JHR Bend",
     "slug": "jhr-bend-android",
-    "version": "0.2.29",
+    "version": "0.2.33",
     "scheme": "jhrbend",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "fr.jhr.bend",
-      "versionCode": 31,
+      "versionCode": 35,
       "allowBackup": false,
       "permissions": [],
       "blockedPermissions": [

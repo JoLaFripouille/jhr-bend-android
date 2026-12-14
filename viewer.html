@@ -32,10 +32,20 @@
   83%,89%{opacity:0}
 }
 @media(prefers-reduced-motion:reduce){#calcul .sheet,#calcul .nose{animation:none}}
+#stage{--mini:min(30vw,128px,31vh)}
+#pressCut{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#swapView,#stage:not(.cutMain) #pressCut,#stage.cutMain canvas{position:absolute;inset:auto 10px 10px auto;width:var(--mini)!important;height:var(--mini)!important;border-radius:12px;background:#10212f}
+#stage:not(.cutMain) #pressCut,#stage.cutMain canvas{z-index:1;pointer-events:none}
+#swapView{z-index:2;border:1px solid #78cabb;background:transparent;box-shadow:0 3px 12px #0006;padding:0;min-height:0}
+#swapView span{position:absolute;bottom:3px;left:4px;background:#07131cdb;color:#a6f6eb;border-radius:6px;padding:3px 6px;font-size:12px}
+#stage.hasCut #size{right:calc(var(--mini) + 15px)}
+#stage.cutMain #leftView,#stage.cutMain #rightView,#stage.cutMain #follow{display:none}
+#edgeWarning{color:#ffd4a6;background:#4b291a;font-weight:600;padding:6px 12px;font-size:13px}
+#steps .shortEdge{box-shadow:inset 0 0 0 2px #fbac59}
 </style></head>
 <body><header><strong>JHR <b>Bend</b></strong><button id="open">Ouvrir</button><button id="new" class="accent">Créer tôle</button></header>
 <nav id="tabs"><button id="model">Modéliser</button><button id="view">Vue 3D</button><button id="playback">Simuler</button></nav>
-<main><div id="stage"><div id="calcul" role="status" hidden>
+<main><div id="stage"><svg id="pressCut" hidden viewBox="-50 -54 100 100" aria-label="Coupe au pli actif"></svg><button id="swapView" hidden><span>2D ↔</span></button><div id="calcul" role="status" hidden>
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" aria-hidden="true" viewBox="0 0 128 128">
   <title>JHR Bend Simulator</title>
   <rect x="2" y="2" width="124" height="124" rx="27" fill="#122535"/>
@@ -44,7 +54,7 @@
   <path d="M23 65H32L58 91Q64 97 70 91L96 65H105V100Q105 109 96 109H32Q23 109 23 100Z" fill="#38c9bc"/>
 </svg><div>Calcul en cours <b id="calcPercent"></b><small id="calculDetail"></small></div><button id="cancelCalc">Annuler</button></div><div id="tools"><button id="top">Dessus</button><button id="front">Face</button><button id="leftView" hidden>Gauche</button><button id="rightView" hidden>Droite</button><button id="follow" class="on" hidden>Suivi</button><button id="reset" aria-label="Vue initiale"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9"/></svg></button></div><div id="size"></div></div>
 <div id="edit" hidden></div><div id="time" hidden><button id="machine"></button><div class="bar" id="toolChoice"><select id="punch" aria-label="Poinçon"></select><button id="reversePunch" aria-label="Inverser le poinçon" aria-pressed="false">⇄</button><select id="die" aria-label="Matrice"></select></div><select id="passMode" aria-label="Séquence de plis" hidden><option value="auto">Séquence de plis · Auto</option><option value="straight">Séquence de plis · En continu</option><option value="split">Séquence de plis · Finir au milieu</option></select><div id="phase"></div><div class="bar"><button id="play">Lecture</button><div id="track"><input id="pos" type="range" min="0" max="1000" value="0"><div id="ticks"></div></div><select id="rate"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option><option value="1.5">×1,5</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="5">×5</option><option value="7">×7</option><option value="10">×10</option></select></div><div id="steps" class="bar"></div><button id="endSearch" hidden>Garder le meilleur ordre trouvé</button><small id="check"></small></div></main>
-<div id="summary" style="padding:4px 10px;color:#99cfdb;font-size:12px"></div><div id="alert"></div><nav id="actions"><button id="flat">Déplier</button><button id="undo">Annuler</button><button id="redo">Rétablir</button><button id="save">Export</button></nav>
+<div id="summary" style="padding:4px 10px;color:#99cfdb;font-size:12px"></div><div id="edgeWarning" hidden></div><div id="alert"></div><nav id="actions"><button id="flat">Déplier</button><button id="undo">Annuler</button><button id="redo">Rétablir</button><button id="save">Export</button></nav>
 <dialog id="menu"></dialog><div id="toast" hidden></div>
-<script src="three.min.js"></script><script src="polygon.js"></script><script src="pdf.js"></script><script src="engine.js"></script><script src="geometry.js"></script><script src="touch2d.js"></script><script src="tools.js"></script><script src="press.js"></script><script src="editor.js"></script><script src="exports.js"></script><script src="viewer.js"></script><script src="projet.js"></script><script src="plan.js"></script><script src="studio.js"></script>
+<script src="three.min.js"></script><script src="polygon.js"></script><script src="pdf.js"></script><script src="engine.js"></script><script src="geometry.js"></script><script src="touch2d.js"></script><script src="tools.js"></script><script src="press.js"></script><script src="editor.js"></script><script src="plan-font.js"></script><script src="exports.js"></script><script src="viewer.js"></script><script src="projet.js"></script><script src="plan.js"></script><script src="press-cut.js"></script><script src="studio.js"></script>
 </body></html>

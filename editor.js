@@ -292,8 +292,9 @@
         const raw=item?item[0]:d.base[axis];
         let measured=tangent?Math.hypot(physical[0][0]-physical[1][0],physical[0][1]-physical[1][1]):raw;
         if(exterior){
-          const start=uStart?.reach??(panel?setback(who,i):setback(first,0));
-          const end=uEnd?.reach??(panel?setback(who,i+1):setback(first+1,0));
+          // La partie droite va du pli extérieur à la tangence du croquage.
+          const start=uStart?0:(panel?setback(who,i):setback(first,0));
+          const end=uEnd?0:(panel?setback(who,i+1):setback(first+1,0));
           const dir=physical[0].map((v,k)=>(physical[1][k]-v)/measured);
           dim[0]=screen(physical[0].map((v,k)=>v-dir[k]*start));
           dim[1]=screen(physical[1].map((v,k)=>v+dir[k]*end));
@@ -331,6 +332,22 @@
         const label=text(dimGroup,tx,ty+4,value,selected?'#ffbf6a':'#85e2fb');
         label.setAttribute('style','paint-order:stroke;stroke:#0c1822;stroke-width:3');
         labels.push({node:label,dimGroup,selected,tx,ty,who,i,correction,exterior,tangent:tangent&&!exterior,width:Math.max(6,value.length*3.6),item,ax:x+nx*17,ay:y+ny*17,bx:u+nx*17,by:v+ny*17});
+        if(exterior){
+          const a=(j<base?uEnd:uStart)?.reach||0,b=(j<base?uStart:uEnd)?.reach||0;
+          const dx=(u-x)/len*scale,dy=(v-y)/len*scale;
+          const ax=x-dx*a,ay=y-dy*a,bx=u+dx*b,by=v+dy*b;
+          const ref=svg(s,'g',{'pointer-events':'none'}),color='#afc1cb';
+          for(const [px,py] of [[ax,ay],[bx,by]]){
+            line(ref,px+nx*6,py+ny*6,px+nx*43,py+ny*43,color,.65);
+            line(ref,px+nx*37-ny*2,py+ny*37+nx*2,px+nx*41+ny*2,py+ny*41-nx*2,color);
+          }
+          line(ref,ax+nx*39,ay+ny*39,bx+nx*39,by+ny*39,color,.65);
+          const tx=(ax+bx)/2+nx*47,ty=(ay+by)/2+ny*47;
+          const caption='('+fmt(measured+a+b)+')';
+          const node=text(ref,tx,ty+4,caption,color);
+          node.setAttribute('style','paint-order:stroke;stroke:#0c1822;stroke-width:3');
+          labels.push({node,dimGroup:ref,tx,ty,width:caption.length*3.6,linked:true});
+        }
         if(item&&!arc){
           const [p,q]=panel.segment.map(screen),[a,b]=panel.bend.map(screen);
           const bisector=[0,1].map(k=>(q[k]-p[k])/(Math.hypot(q[0]-p[0],q[1]-p[1])||1)
@@ -365,7 +382,7 @@
       let fontScale=1;
       // Sur les facettes serrées, la sélection est prioritaire. Le zoom
       // rétablit les autres cotes dès que leurs textes ne se recouvrent plus.
-      const priority=label=>label.selected?0:!label.item?1:label.angle?3:2;
+      const priority=label=>label.linked?4:label.selected?0:!label.item?1:label.angle?3:2;
       labels.sort((a,b)=>priority(a)-priority(b));
       function scaleDimensions(){
         fontScale=Math.min(1.3,s.viewBox.baseVal.width/340);
@@ -388,7 +405,7 @@
         const {item,who,i,angle}=hit;
         const initial=hit.arcAngle?Math.abs(hit.uArc.turn):hit.uArc?2*hit.uArc.outer:angle?180-Math.abs(item[1]):(item?item[0]:d.base[axis])-(hit.correction||0);
         const dialog=el(host,'dialog','be-dimension'),box=el(dialog,'form');
-        const input=field(box,hit.arcAngle?'Angle total du croquage (°)':hit.uArc?'Diamètre extérieur (mm)':hit.exterior?'Longueur extérieure (mm)':angle?'Angle intérieur (°)':hit.tangent?'Droit entre tangences (mm)':item?'Longueur extérieure (mm)':'Base '+(axis?'Y':'X')+' (mm)',initial);
+        const input=field(box,hit.arcAngle?'Angle total du croquage (°)':hit.uArc?'Diamètre extérieur (mm)':hit.exterior?'Droit jusqu’au croquage (mm)':angle?'Angle intérieur (°)':hit.tangent?'Droit entre tangences (mm)':item?'Longueur extérieure (mm)':'Base '+(axis?'Y':'X')+' (mm)',initial);
         input.inputMode='decimal';input.enterKeyHint='done';
         const error=el(box,'div','be-error'),buttons=row(box);
         button(buttons,'Annuler',()=>dialog.close());
@@ -397,11 +414,9 @@
           if(hit.uArc){
             const a=hit.uArc,r=hit.arcAngle?a.radius:value/2-d.t;
             const turn=hit.arcAngle?Math.sign(a.turn)*value:a.turn;
-            const delta=reach(r+d.t,turn)-a.reach;
             if(r<=g.radius)throw Error('Largeur insuffisante pour le rayon de pliage.');
-            if(Math.min(a.before,a.after)<=delta)throw Error('Largeur trop grande pour les branches.');
             return BendGeo.croquage(d,a.who,a.from,r,turn,undefined,
-              {before:a.before-delta,after:a.after-delta,replace:a.to-a.from+1});
+              {before:a.before,after:a.after,replace:a.to-a.from+1});
           }
           const next=copy(d);
           if(angle)next.edges[who][i][1]=Math.sign(item[1])*(180-value);
@@ -450,7 +465,7 @@
         let best,score=Infinity;
         const k=s.getScreenCTM().a;
         for(const l of labels){
-          if(l.hidden)continue;
+          if(l.hidden||l.linked)continue;
           let dist=Math.hypot(Math.max(0,Math.abs(p.x-l.tx)-l.width*fontScale),Math.max(0,Math.abs(p.y-l.ty)-5*fontScale));
           if(!l.angle){
             const dx=l.bx-l.ax,dy=l.by-l.ay;

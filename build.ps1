@@ -6,7 +6,7 @@ $env:CI='1'
 $env:NODE_ENV=if($Variant -eq "release"){"production"}else{"development"}
 New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
 if ((Resolve-Path $PSScriptRoot).Path -ne (Resolve-Path $buildDir).Path) {
-    foreach ($name in @("package.json","package-lock.json","app.json","index.js","App.js","model.js","worker.js","viewer.html","viewer.js","geometry.js","editor.js","editor.css","exports.js","touch2d.js","tools.js","press.js","studio.js","plan.js","plan.css","projet.js","projet.css","make-viewer.cjs","offline.xml","test.cjs","test-worker.cjs","test-geometry.cjs","test-exports.cjs","test-press.cjs")) {
+    foreach ($name in @("package.json","package-lock.json","app.json","index.js","App.js","model.js","worker.js","viewer.html","viewer.js","geometry.js","editor.js","editor.css","exports.js","touch2d.js","tools.js","press.js","press-cut.js","studio.js","plan.js","plan.css","projet.js","projet.css","make-viewer.cjs","offline.xml","test.cjs","test-worker.cjs","test-geometry.cjs","test-exports.cjs","test-press.cjs")) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $buildDir
     }
 }
@@ -26,6 +26,7 @@ try {
         & .\gradlew.bat $task "-PreactNativeArchitectures=arm64-v8a" --max-workers=3 --console=plain
         if ($LASTEXITCODE) {throw "Compilation Android interrompue"}
     } finally {Pop-Location}
-    Copy-Item -LiteralPath "android/app/build/outputs/apk/$Variant/app-$Variant.apk" -Destination (Join-Path $PSScriptRoot "JHR-Bend-$Variant-arm64.apk")
+    $suffix=if($env:JHR_PLAN_FONT){"-local"}else{""}
+    Copy-Item -LiteralPath "android/app/build/outputs/apk/$Variant/app-$Variant.apk" -Destination (Join-Path $PSScriptRoot "JHR-Bend-$Variant-arm64$suffix.apk")
 } finally {Pop-Location}
 
