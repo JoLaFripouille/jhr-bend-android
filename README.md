@@ -4,7 +4,7 @@
 
 **Dessinez une tôle au doigt, simulez le pliage sur une presse 3D et préparez le plan d’atelier.** L’application fonctionne hors ligne sur téléphone Android ARM64.
 
-[**Télécharger l’APK 0.2.29**](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.29/JHR-Bend-0.2.29-arm64.apk) · [Voir la démo vidéo](media/demo.mp4) · [Version PC](https://github.com/JoLaFripouille/jhr-bend-simulator)
+[**Télécharger l’APK 0.2.33**](https://github.com/JoLaFripouille/jhr-bend-android/releases/download/v0.2.33/JHR-Bend-0.2.33-arm64.apk) · [Voir la démo vidéo](media/demo.mp4) · [Version PC](https://github.com/JoLaFripouille/jhr-bend-simulator)
 
 Version d’essai signée avec une clé de développement. Android 7 ou plus récent et WebView compatible WebGL et WebAssembly requis. Ouvrez l’APK sur le téléphone pour l’installer. Pensez à exporter vos pièces en JSON avant de changer de dessin.
 
